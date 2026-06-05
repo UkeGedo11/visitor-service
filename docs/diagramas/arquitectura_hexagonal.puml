@@ -1,0 +1,31 @@
+@startuml
+skinparam componentStyle uml2
+
+package "Infraestructura (Adaptadores)" {
+  [AuthController] as auth_ctrl
+  [VisitorController] as visitor_ctrl
+  [VisitorRepositoryAdapter] as repo_adapter
+}
+
+package "Aplicación (Puertos)" {
+  () "VisitorUseCase (Inbound Port)" as in_port
+  () "VisitorRepositoryPort (Outbound Port)" as out_port
+  [VisitorService] as service
+}
+
+package "Dominio" {
+  [Visitor] as model
+  [DashboardStats] as stats
+}
+
+visitor_ctrl --> in_port
+in_port - service
+service --> out_port
+repo_adapter - out_port
+
+service ..> model
+service ..> stats
+repo_adapter ..> model
+visitor_ctrl ..> model
+visitor_ctrl ..> stats
+@enduml

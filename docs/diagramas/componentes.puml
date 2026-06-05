@@ -1,0 +1,27 @@
+@startuml
+package "Capa de Presentación UI (SPA)" {
+  [index.html / CSS / JS] as UI
+}
+
+package "Capa de Infraestructura (Adaptadores)" {
+  [AuthController] as AuthController
+  [VisitorController] as Controller
+  [VisitorRepositoryAdapter] as PersistenceAdapter
+}
+
+package "Capa de Aplicación" {
+  [VisitorUseCase] as InPort
+  [VisitorService] as Service
+  [VisitorRepositoryPort] as OutPort
+}
+
+database "SQLite (visitors.db)" as DB
+
+UI --> AuthController : POST login
+UI --> Controller : REST HTTP JSON
+Controller ..> InPort : Llama
+InPort <|.. Service : Implementa
+Service ..> OutPort : Llama
+OutPort <|.. PersistenceAdapter : Implementa
+PersistenceAdapter --> DB : JDBC / JPA
+@enduml

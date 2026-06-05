@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Santa María - Control de Visitantes</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Login Screen (Visible by default until session check) -->
+    <div id="login-container" class="login-wrapper">
+        <div class="login-card glass animate-scale">
+            <div class="login-header">
+                <i class="fa-solid fa-hospital-user login-logo"></i>
+                <h2>SANTA MARÍA</h2>
+                <span>Portal de Control de Accesos</span>
+            </div>
+            <p class="login-intro">Ingrese sus credenciales de seguridad para acceder al sistema.</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Usuario</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <input type="text" id="login-username" placeholder="Ingrese su usuario..." required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="login-password" placeholder="Ingrese su contraseña..." required autocomplete="current-password">
+                    </div>
+                </div>
+                <div class="login-tips">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Credenciales por defecto: <strong>admin</strong> / <strong>admin</strong></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" style="width: 100%; margin-top: 15px; justify-content: center;">
+                    <i class="fa-solid fa-unlock-keyhole"></i> Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main System Container (Hidden by default until authenticated) -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-hospital-user brand-icon"></i>
+                <div class="brand-text">
+                    <h1>SANTA MARÍA</h1>
+                    <span>Clínica Médica</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-target="dashboard-section">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="menu-item" data-target="register-section">
+                    <i class="fa-solid fa-user-plus"></i> Registrar Visitante
+                </a>
+                <a href="#" class="menu-item" data-target="list-section">
+                    <i class="fa-solid fa-users-viewfinder"></i> Lista de Visitas
+                </a>
+                <a href="#" class="menu-item" data-target="help-section">
+                    <i class="fa-solid fa-circle-question"></i> Centro de Ayuda
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="profile-pic">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="profile-info">
+                        <span class="user-name">Recepción</span>
+                        <span class="user-role" id="user-role-label">Control de Acceso</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-logout" style="width: 100%; margin-top: 14px; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search" placeholder="Buscar visitante por cédula o nombre...">
+                </div>
+                <div class="date-time-widget">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <span id="current-date">Cargando fecha...</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="section-header">
+                    <h2>Panel de Control Informativo</h2>
+                    <p>Monitoreo en tiempo real del flujo de visitas médicas hoy.</p>
+                </div>
+
+                <!-- Stats Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Visitas Hoy</h3>
+                            <span class="stat-value" id="stat-total">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card active">
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-door-open animate-pulse"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Activos en Clínica</h3>
+                            <span class="stat-value" id="stat-active">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card completed">
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Salidas Hoy</h3>
+                            <span class="stat-value" id="stat-completed">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualization & Recent Visits -->
+                <div class="dashboard-details">
+                    <div class="chart-container glass">
+                        <div class="card-header">
+                            <h3>Flujo de Visitas por Área Médica</h3>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="areaChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="recent-list-container glass">
+                        <div class="card-header">
+                            <h3>Ingresos Recientes</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="app.showSection('list-section')">Ver todos</button>
+                        </div>
+                        <div class="recent-scroll">
+                            <ul class="recent-list" id="recent-visitors-list">
+                                <li class="empty-state">No hay registros de visitas de hoy.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Register Section -->
+            <section id="register-section" class="content-section">
+                <div class="section-header">
+                    <h2>Registrar Nuevo Ingreso</h2>
+                    <p>Complete los datos del visitante para habilitar el acceso a las instalaciones.</p>
+                </div>
+                <div class="form-container glass">
+                    <form id="visitor-form" class="custom-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="fullName">Nombre Completo <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="fullName" placeholder="Ej. Carlos Andrés Pérez" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="documentNumber">Documento de Identidad <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-id-card"></i>
+                                    <input type="text" id="documentNumber" placeholder="Cédula de Ciudadanía" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="phoneNumber">Número Telefónico</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <input type="tel" id="phoneNumber" placeholder="Ej. 3001234567">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="targetArea">Área de Visita / Habitación <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-hospital-bay"></i>
+                                    <select id="targetArea" required>
+                                        <option value="" disabled selected>Seleccione el área médica</option>
+                                        <option value="Urgencias">Servicio de Urgencias</option>
+                                        <option value="Hospitalización Piso 2">Hospitalización - Piso 2</option>
+                                        <option value="Hospitalización Piso 3">Hospitalización - Piso 3</option>
+                                        <option value="Unidad de Cuidados Intensivos (UCI)">Unidad de Cuidados Intensivos (UCI)</option>
+                                        <option value="Consulta Externa">Consulta Externa</option>
+                                        <option value="Pediatría">Área de Pediatría</option>
+                                        <option value="Administración / Oficinas">Administración / Oficinas</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="reason">Asunto / Motivo de Visita <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-circle-question"></i>
+                                    <textarea id="reason" rows="3" placeholder="Detalle brevemente el motivo del ingreso..." required></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary">Limpiar Formulario</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-circle-check"></i> Autorizar Ingreso
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- List Section -->
+            <section id="list-section" class="content-section">
+                <div class="section-header">
+                    <h2>Panel General de Visitas</h2>
+                    <p>Administración, control de salidas (Checkout) e historial general.</p>
+                </div>
+                <div class="table-container glass">
+                    <div class="table-actions">
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-filter="all">Todos</button>
+                            <button class="filter-tab" data-filter="ACTIVO"><span class="badge active"></span> Activos</button>
+                            <button class="filter-tab" data-filter="COMPLETADO"><span class="badge completed"></span> Completados</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="app.showSection('register-section')">
+                            <i class="fa-solid fa-user-plus"></i> Nuevo Registro
+                        </button>
+                    </div>
+                    <div class="custom-table-wrapper">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Visitante</th>
+                                    <th>Identificación</th>
+                                    <th>Área/Habitación</th>
+                                    <th>Hora Entrada</th>
+                                    <th>Hora Salida</th>
+                                    <th>Estado</th>
+                                    <th class="text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="visitors-table-body">
+                                <tr>
+                                    <td colspan="7" class="loading-state">
+                                        <i class="fa-solid fa-spinner fa-spin"></i> Cargando base de datos de visitas...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Centro de Ayuda Section -->
+            <section id="help-section" class="content-section">
+                <div class="section-header">
+                    <h2>Centro de Ayuda y Tutoriales</h2>
+                    <p>Guía de uso simplificada para el control de acceso en la Clínica Santa María.</p>
+                </div>
+                <div class="help-grid">
+                    <div class="help-card glass">
+                        <div class="help-header">
+                            <i class="fa-solid fa-circle-info help-intro-icon"></i>
+                            <div>
+                                <h3>¿Cómo funciona este sistema?</h3>
+                                <p>Este sistema está diseñado en un lenguaje muy sencillo. Aquí aprenderás a dominar las tareas básicas de forma rápida.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acordeones de Tutoriales -->
+                    <div class="accordion-container">
+                        <!-- Tutorial 1 -->
+                        <div class="accordion-item glass">
+                            <button class="accordion-header">
+                                <span><i class="fa-solid fa-user-plus text-primary"></i> 📖 Tutorial 1: ¿Cómo registrar una nueva visita? (Dar Entrada)</span>
+                                <i class="fa-solid fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <p>Cuando un visitante llegue a la recepción física de la clínica, sigue estos pasos:</p>
+                                <ol class="help-steps">
+                                    <li>Haz clic en <strong>Registrar Visitante</strong> en el menú lateral izquierdo.</li>
+                                    <li>Pídele su documento de identidad y su nombre completo. Escríbelos en las casillas correspondientes.</li>
+                                    <li>Selecciona el área de la clínica a donde se dirige (por ejemplo, <em>Urgencias</em> o <em>UCI</em>).</li>
+                                    <li>Escribe brevemente por qué viene en la casilla de "Asunto" (ej: <em>Acompañante de Juan Pérez</em>).</li>
+                                    <li>Presiona el botón azul de <strong>Autorizar Ingreso</strong>. El visitante quedará guardado y verás un aviso de éxito de color verde.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Tutorial 2 -->
+                        <div class="accordion-item glass">
+                            <button class="accordion-header">
+                                <span><i class="fa-solid fa-user-pen text-primary"></i> ✏️ Tutorial 2: ¿Cómo corregir o cambiar los datos de una visita? (Editar)</span>
+                                <i class="fa-solid fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <p>Si por error escribiste mal el nombre de la persona, cometiste un error en su cédula o necesitas cambiar su consultorio:</p>
+                                <ol class="help-steps">
+                                    <li>Ve a la sección **Lista de Visitas** en el menú de la izquierda.</li>
+                                    <li>Busca a la persona en la tabla. Puedes usar la barra de búsqueda de arriba escribiendo su nombre o cédula.</li>
+                                    <li>En la columna "Acciones" al final de su fila, presiona el botón con el icono de un **Lápiz**.</li>
+                                    <li>Se abrirá una pequeña ventana en el centro. Corrige el campo equivocado.</li>
+                                    <li>Haz clic en **Guardar Cambios** y la información se actualizará de inmediato.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Tutorial 3 -->
+                        <div class="accordion-item glass">
+                            <button class="accordion-header">
+                                <span><i class="fa-solid fa-door-closed text-success"></i> 🚪 Tutorial 3: ¿Cómo registrar la salida de una visita? (Checkout)</span>
+                                <i class="fa-solid fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <p>Es muy importante avisarle al sistema que una visita ha culminado y la persona ya se retiró de las instalaciones:</p>
+                                <ol class="help-steps">
+                                    <li>Dirígete a la **Lista de Visitas**.</li>
+                                    <li>Localiza al visitante que está saliendo de la clínica. Los activos tienen una etiqueta de color verde brillante que dice <strong>ACTIVO</strong>.</li>
+                                    <li>Presiona el botón redondo con el icono de la **Puerta Cerrada** en las acciones rápidas de su fila.</li>
+                                    <li>¡Listo! El sistema guardará la hora exacta de su salida y cambiará su estado a <em>Completado</em> de forma automática.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Tutorial 4 -->
+                        <div class="accordion-item glass">
+                            <button class="accordion-header">
+                                <span><i class="fa-solid fa-trash-can text-danger"></i> 🗑️ Tutorial 4: ¿Cómo borrar un registro equivocado? (Eliminar)</span>
+                                <i class="fa-solid fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <p>Si creaste un registro duplicado por error o una persona fue autorizada pero nunca entró al edificio y deseas removerla:</p>
+                                <ol class="help-steps">
+                                    <li>Busca el registro en la **Lista de Visitas**.</li>
+                                    <li>Haz clic en el botón con el icono del **Bote de Basura Rojo** al final de su fila.</li>
+                                    <li>El navegador mostrará un recuadro de seguridad preguntando si estás seguro. Presiona **Aceptar** para confirmar la eliminación permanente.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Tutorial 5 -->
+                        <div class="accordion-item glass">
+                            <button class="accordion-header">
+                                <span><i class="fa-solid fa-chart-line text-warning"></i> 📊 Tutorial 5: ¿Cómo leer las gráficas y las estadísticas del Dashboard?</span>
+                                <i class="fa-solid fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <p>El panel principal de control (Dashboard) te ayuda a monitorear la clínica de un vistazo:</p>
+                                <ul class="help-steps">
+                                    <li><strong>Total Visitas Hoy:</strong> Es el conteo total de todas las personas que han ingresado por la recepción desde las 12:00 am del día actual.</li>
+                                    <li><strong>Activos en Clínica:</strong> Esta es la cifra más importante. Te dice exactamente cuántos visitantes externos se encuentran caminando por el hospital en este preciso momento.</li>
+                                    <li><strong>Salidas Hoy:</strong> Cuántas personas ingresaron hoy y ya marcaron su checkout.</li>
+                                    <li><strong>Gráfico Circular:</strong> Muestra un mapa de colores donde cada sección representa un consultorio o piso. Esto te ayuda a notar al instante qué área está más congestionada de visitantes.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Modal (Floating Glass Pane) -->
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-content glass animate-scale">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-pen"></i> Modificar Registro de Acceso</h3>
+                <button class="btn-close" onclick="app.closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-fullName">Nombre Completo</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="edit-fullName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-documentNumber">Documento de Identidad</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" id="edit-documentNumber" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-phoneNumber">Número Telefónico</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="edit-phoneNumber">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-targetArea">Área / Habitación</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-hospital-bay"></i>
+                        <select id="edit-targetArea" required>
+                            <option value="Urgencias">Servicio de Urgencias</option>
+                            <option value="Hospitalización Piso 2">Hospitalización - Piso 2</option>
+                            <option value="Hospitalización Piso 3">Hospitalización - Piso 3</option>
+                            <option value="Unidad de Cuidados Intensivos (UCI)">Unidad de Cuidados Intensivos (UCI)</option>
+                            <option value="Consulta Externa">Consulta Externa</option>
+                            <option value="Pediatría">Área de Pediatría</option>
+                            <option value="Administración / Oficinas">Administración / Oficinas</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-reason">Asunto / Motivo de Visita</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <textarea id="edit-reason" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeEditModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>

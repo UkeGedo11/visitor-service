@@ -1,0 +1,12 @@
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\application\service\VisitorService.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\domain\model\DashboardStats.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\domain\model\Visitor.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\domain\port\inbound\VisitorUseCase.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\domain\port\outbound\VisitorRepositoryPort.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\adapter\inbound\rest\AuthController.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\adapter\inbound\rest\VisitorController.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\adapter\outbound\persistence\entity\VisitorJpaEntity.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\adapter\outbound\persistence\jpa\SpringDataVisitorRepository.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\adapter\outbound\persistence\VisitorRepositoryAdapter.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\infrastructure\config\BeanConfiguration.java
+C:\Users\jader\OneDrive\Documentos\Proyectos\JAVA\TCC TAS\visitor-service\src\main\java\com\tcc\visitor\VisitorApplication.java

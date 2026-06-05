@@ -1,0 +1,13 @@
+@startuml
+node "Cliente Browser" {
+  component "Single Page Application" as spa
+}
+
+node "Servidor del Sistema" {
+  component "Visitor Service (Spring Boot App)" as app
+  database "SQLite File (visitors.db)" as db
+  app ..> db : Embedded JDBC Connection
+}
+
+spa --> app : HTTP REST (Port 8080)
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+
+actor "Recepcionista / Control" as Recepcionista
+
+rectangle "Sistema Clínica Santa María" {
+  usecase "Autenticar Usuario / Iniciar Sesión" as UC6
+  usecase "Registrar Ingreso de Visitante" as UC1
+  usecase "Modificar Datos de Visita" as UC2
+  usecase "Registrar Salida (Checkout)" as UC3
+  usecase "Eliminar Registro" as UC4
+  usecase "Visualizar Dashboard Informativo" as UC5
+}
+
+Recepcionista --> UC6
+Recepcionista --> UC1
+Recepcionista --> UC2
+Recepcionista --> UC3
+Recepcionista --> UC4
+Recepcionista --> UC5
+@enduml

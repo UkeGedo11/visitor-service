@@ -1,0 +1,14 @@
+@startuml
+entity "visitors" {
+  * id : INTEGER [PK, AUTOINCREMENT]
+  --
+  * full_name : VARCHAR(255)
+  * document_number : VARCHAR(255)
+  phone_number : VARCHAR(255)
+  reason : VARCHAR(255)
+  target_area : VARCHAR(255)
+  entry_time : TIMESTAMP
+  exit_time : TIMESTAMP
+  status : VARCHAR(255)
+}
+@enduml
